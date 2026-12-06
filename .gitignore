@@ -1,0 +1,12 @@
+# OS / editor noise
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Backups created by install.ps1 next to a user's settings.json (should never be committed)
+*.claude-rc-backup
+
+# Local scratch
+*.tmp

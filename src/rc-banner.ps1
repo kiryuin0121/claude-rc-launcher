@@ -48,5 +48,19 @@ if (-not $BannerOnly) {
         Write-Host "  'claude' was not found on PATH. Install Claude Code first: https://code.claude.com/docs" -ForegroundColor Yellow
         return
     }
+
+    # Remote Control allows only one server per folder. If one is already running (for example in a
+    # background tab), explain that instead of failing with a cryptic error, then close this tab.
+    $running = Get-CimInstance Win32_Process -Filter "Name='claude.exe'" |
+        Where-Object { $_.CommandLine -match '\sremote-control(\s|$)' -and $_.CommandLine -notmatch '--type=' } |
+        Select-Object -First 1
+    if ($running) {
+        Write-Host "  Claude Remote Control is already running on this PC (PID $($running.ProcessId))." -ForegroundColor Yellow
+        Write-Host '  Use that window or tab. To restart it, press Ctrl+C there first.' -ForegroundColor Yellow
+        Write-Host '  This tab will close in 10 seconds.' -ForegroundColor DarkGray
+        Start-Sleep -Seconds 10
+        exit
+    }
+
     claude remote-control @ClaudeArgs
 }
